@@ -1,0 +1,48 @@
+@model IssueManagement.ViewModels.IssueEditViewModel
+@{
+    ViewData["Title"] = "更新議題";
+}
+
+<div class="page-header">
+    <h1>更新議題</h1>
+    <a class="btn btn-secondary" asp-action="Index">返回列表</a>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label class="form-label" asp-for="Title"></label>
+        <input class="form-input" asp-for="Title" />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" asp-for="Description"></label>
+        <textarea class="form-textarea" asp-for="Description" rows="6"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" asp-for="Status"></label>
+        <select class="form-select" asp-for="Status"
+                asp-items="Html.GetEnumSelectList<IssueManagement.Models.Enums.IssueStatus>()"></select>
+        <span asp-validation-for="Status" class="field-error"></span>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" asp-for="AssignedUserId"></label>
+        <select class="form-select" asp-for="AssignedUserId" asp-items="Model.AssignedUserOptions">
+            <option value="">（未分配）</option>
+        </select>
+    </div>
+
+    <div class="audit-box">
+        <p><strong>建立者：</strong>@Model.CreatorName</p>
+        <p><strong>建立時間：</strong>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+        <p><strong>更新者：</strong>@(Model.UpdaterName ?? "-")</p>
+        <p><strong>更新時間：</strong>@(Model.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</p>
+    </div>
+
+    <button type="submit" class="btn btn-primary">儲存</button>
+</form>

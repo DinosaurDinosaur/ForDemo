@@ -1,7 +1,10 @@
-﻿@{
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var homeActive = currentController == "Home" && currentAction == "Index" ? " active" : string.Empty;
+    var issueActive = currentController == "Issue" ? " active" : string.Empty;
+    var issueQueryActive = currentController == "Issue" && currentAction == "Index" ? " active" : string.Empty;
+    var issueCreateActive = currentController == "Issue" && currentAction == "Create" ? " active" : string.Empty;
 }
 <!DOCTYPE html>
 <html lang="zh-Hant">
@@ -19,10 +22,21 @@
         </div>
         <nav class="sidebar-nav">
             <a class="sidebar-link@homeActive" asp-area="" asp-controller="Home" asp-action="Index">首頁</a>
-            <span class="sidebar-link sidebar-link-disabled" title="尚未開放" aria-disabled="true">議題管理</span>
+            <a class="sidebar-link@issueActive" asp-area="" asp-controller="Issue" asp-action="Index">議題管理</a>
+            <a class="sidebar-sub-link@issueQueryActive" asp-area="" asp-controller="Issue" asp-action="Index">議題查詢</a>
+            <a class="sidebar-sub-link@issueCreateActive" asp-area="" asp-controller="Issue" asp-action="Create">新增議題</a>
         </nav>
     </aside>
     <main class="content" role="main">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="topbar">
+                <span class="topbar-user">@User.FindFirst("DisplayName")?.Value</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn-link">登出</button>
+                </form>
+            </div>
+        }
         @RenderBody()
     </main>
     @await RenderSectionAsync("Scripts", required: false)

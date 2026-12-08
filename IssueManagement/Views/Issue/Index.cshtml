@@ -1,0 +1,67 @@
+@model IssueManagement.ViewModels.IssueListViewModel
+@{
+    ViewData["Title"] = "議題查詢";
+}
+
+<div class="page-header">
+    <h1>議題查詢</h1>
+    <a class="btn btn-primary" asp-action="Create">+ 新增議題</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <p class="empty-message">目前沒有議題。</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>序號</th>
+                    <th>標題</th>
+                    <th>詳細說明</th>
+                    <th>狀態</th>
+                    <th>分配人員</th>
+                    <th>建立者</th>
+                    <th>建立時間</th>
+                    <th>更新者</th>
+                    <th>更新時間</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                var statusClass = item.Status switch
+                {
+                    IssueManagement.Models.Enums.IssueStatus.New => "status-new",
+                    IssueManagement.Models.Enums.IssueStatus.Active => "status-active",
+                    IssueManagement.Models.Enums.IssueStatus.Resolved => "status-resolved",
+                    _ => "status-closed"
+                };
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Title</td>
+                    <td class="cell-description">@item.Description</td>
+                    <td><span class="badge @statusClass">@item.Status</span></td>
+                    <td>@(item.AssignedUserName ?? "未分配")</td>
+                    <td>@item.CreatorName</td>
+                    <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@(item.UpdaterName ?? "-")</td>
+                    <td>@(item.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                    <td class="cell-actions">
+                        <a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@item.Id">修改</a>
+                        <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">刪除</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

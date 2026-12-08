@@ -1,7 +1,7 @@
+@model IssueManagement.ViewModels.LoginViewModel
 @{
     Layout = null;
 }
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -18,20 +18,25 @@
                 <p class="login-subtitle">Backend Engineer Issue Management System</p>
             </header>
 
-            <form class="login-form" method="post">
+            @* true = 只顯示「帳密錯誤」這類 model 層錯誤，欄位錯誤由下方 span 顯示，避免重複 *@
+            @Html.ValidationSummary(true, "", new { @class = "login-error" })
+
+            <form class="login-form" asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+
                 <div class="form-group">
-                    <label class="form-label" for="username">帳號</label>
-                    <input class="form-input" type="text" id="username" name="username"
-                           placeholder="請輸入帳號" autocomplete="username" autofocus />
+                    <label class="form-label" asp-for="Username"></label>
+                    <input class="form-input" asp-for="Username" autocomplete="username" autofocus />
+                    <span asp-validation-for="Username" class="field-error"></span>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">密碼</label>
-                    <input class="form-input" type="password" id="password" name="password"
-                           placeholder="請輸入密碼" autocomplete="current-password" />
+                    <label class="form-label" asp-for="Password"></label>
+                    <input class="form-input" asp-for="Password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="field-error"></span>
                 </div>
 
-                <button type="button" class="login-button">登入</button>
+                <button type="submit" class="login-button">登入</button>
             </form>
         </section>
     </main>
