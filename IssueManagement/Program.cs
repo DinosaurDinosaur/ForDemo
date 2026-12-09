@@ -35,6 +35,15 @@ var connServer = connParts.FirstOrDefault(p => p.Trim().StartsWith("Server=", St
 var connDatabase = connParts.FirstOrDefault(p => p.Trim().StartsWith("Database=", StringComparison.OrdinalIgnoreCase))?.Split('=', 2)[1].Trim() ?? "(unknown)";
 app.Logger.LogWarning("=== DB Target: Server={Server} / Database={Database} ===", connServer, connDatabase);
 
+// 確保資料庫存在一筆管理員使用者（帳密依設定檔指定值就地更新，不刪除重建，保留既有外鍵參照）
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var seedEmail = app.Configuration["SeedAdmin:Email"] ?? "kelly@example.com";
+    var seedPassword = app.Configuration["SeedAdmin:Password"] ?? "1234";
+    await DbInitializer.EnsureSeedUserAsync(db, seedEmail, seedPassword);
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

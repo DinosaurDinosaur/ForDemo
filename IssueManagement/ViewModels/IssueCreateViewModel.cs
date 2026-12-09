@@ -12,6 +12,7 @@ public class IssueCreateViewModel
     public string Title { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "請輸入詳細說明")]
+    [StringLength(4000, ErrorMessage = "詳細說明長度不可超過 {1} 個字元")]
     [DataType(DataType.MultilineText)]
     [Display(Name = "詳細說明")]
     public string Description { get; set; } = string.Empty;
